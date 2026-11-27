@@ -1,18 +1,18 @@
-// K = 84
-// Box starts at row 84
-// Width = 16 pixels (1 word)
+// K = 13
+// Box starts at row K = 13
+// Width = 16 * ((K mod 4) + 1) = 32 pixels (2 words)
 // Height = 20 rows
+// Starting screen address = SCREEN + (32 * K) = 16384 + 416 = 16800
+// Any key pressed: draw black; no key pressed: erase with white.
 
+// Continuously check the keyboard.
 (LOOP)
-// Check keyboard
 @KBD
 D=M
-@75
-D=D-A
 @BLACK
-D;JEQ
+D;JGT
 
-// No K pressed: white
+// No key is pressed: prepare white pixels (0).
 @0
 D=A
 @R15
@@ -20,49 +20,55 @@ M=D
 @DRAW
 0;JMP
 
+// A key is pressed: prepare black pixels (-1).
 (BLACK)
-// K pressed: black
 @1
 D=-A
 @R15
 M=D
 
+// Draw or erase 20 rows, 32 pixels (two words) per row.
 (DRAW)
-// Starting screen address = 19072
-@19072
+@16800
 D=A
 @R13
 M=D
 
-// Height = 20 rows
 @20
 D=A
 @R14
 M=D
 
 (ROW)
-// Draw one 16-pixel word
+// Write the first 16-pixel word.
 @R15
 D=M
 @R13
 A=M
 M=D
 
-// Move to next screen row
+// Move to the second word in this row and write it.
 @R13
 M=M+1
+@R15
+D=M
+@R13
+A=M
+M=D
 
-@31
+// Move from the second word to the first word of the next row.
+// Each screen row has 32 words, so advance another 30 words.
+@30
 D=A
 @R13
 M=D+M
 
-// Decrease row counter
+// Decrease the row counter.
 @R14
 MD=M-1
 @ROW
 D;JGT
 
-// Repeat continuously
+// Repeat so key presses and releases update the box.
 @LOOP
 0;JMP
