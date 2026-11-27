@@ -65,7 +65,7 @@ CHIP CPU {
 
     //RegisterD,when it is an instruction, load D
     And(a=instruction[15],b=instruction[4],out=loadD);//d2
-    DRegister(in=ALUout,load=loadD,out=Dout);
+    Register(in=ALUout,load=loadD,out=Dout);
 
     //Prepare for jump
     //get positive

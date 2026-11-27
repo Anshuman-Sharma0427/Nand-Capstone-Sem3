@@ -58,7 +58,8 @@ M=D
 
 // Move from the second word to the first word of the next row.
 // Each screen row has 32 words, so advance another 30 words.
-@30
+
+@31
 D=A
 @R13
 M=D+M
